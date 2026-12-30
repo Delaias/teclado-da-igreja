@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teclado da igreja</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --fundo:#141416; --texto:#f1efea; --fraco:#9a978f; --linha:#2e2e33; --dir:#ffb000; --esq:#3ea6ff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { background:var(--fundo); color:var(--texto); }
+body { font:400 16px/1.2 Outfit, sans-serif; max-width:860px; margin:0 auto; overflow-x:hidden; }
+button, input, select { font:inherit; color:inherit; }
+button { background:none; border:0; padding:8px 0; cursor:pointer; }
+button:hover { color:var(--dir); }
+input, select { background:var(--fundo); border:0; border-bottom:1px solid var(--linha); padding:7px 0; width:100%; border-radius:0; }
+input:focus, select:focus, button:focus-visible { outline:2px solid var(--dir); outline-offset:1px; }
+header { display:flex; gap:14px; align-items:center; padding:6px 12px; }
+header select { flex:1; min-width:0; font-weight:700; font-size:18px; }
+#palco { position:sticky; top:0; z-index:2; background:var(--fundo); border-bottom:1px solid var(--linha); }
+#video { aspect-ratio:16/9; width:100%; max-height:30vh; background:#000; }
+#video iframe { width:100%; height:100%; border:0; display:block; }
+#agora { padding:6px 12px; font-size:19px; font-weight:600; max-height:3.9em; overflow:auto; }
+#agora span { display:inline-block; margin-right:.35em; color:var(--fraco); }
+#agora span.on { color:var(--dir); }
+#teclado { position:relative; display:flex; height:clamp(112px,19vh,180px); user-select:none; -webkit-user-select:none; touch-action:pan-y; }
+.tecla { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:0 0 3px; font-size:11px; font-weight:600; line-height:1; overflow:hidden; }
+.tecla small { font-size:8px; font-weight:400; }
+.tecla b { font-size:8px; font-weight:400; color:#8a877f; }
+.branca { flex:1; min-width:0; background:#f4f2ec; color:#222; border-right:1px solid #000; }
+.preta { position:absolute; top:0; height:60%; background:#05050a; color:#fff; font-size:9px; z-index:1; }
+.tecla.on { background:var(--dir); color:#000; }
+.tecla.on.esq { background:var(--esq); }
+#teclado.cheio small { display:none; }
+#controles { display:flex; flex-wrap:wrap; gap:0 16px; padding:2px 12px 4px; align-items:center; }
+#controles button[aria-pressed=true] { color:var(--dir); border-bottom:2px solid var(--dir); font-weight:600; }
+#controles .vel { display:flex; gap:12px; margin-left:auto; }
+main { padding:0 12px 80px; }
+h2 { font-size:13px; font-weight:400; color:var(--fraco); text-transform:uppercase; letter-spacing:.08em; margin:22px 0 2px; }
+.frase { border-bottom:1px solid var(--linha); padding:10px 0; }
+.frase.atual h3 { color:var(--dir); }
+.frase h3 { font-size:14px; font-weight:400; }
+.notas { font-size:21px; font-weight:600; margin:3px 0; }
+.pt, .obs { font-size:14px; color:var(--fraco); }
+.obs { margin-top:3px; }
+.acoes { display:flex; flex-wrap:wrap; gap:0 20px; }
+.acoes button { font-weight:600; }
+pre { font:inherit; white-space:pre-wrap; line-height:1.3; margin-top:6px; }
+form label { display:block; margin-top:12px; font-size:13px; color:var(--fraco); }
+form label input { color:var(--texto); font-size:16px; }
+.dupla { display:flex; gap:14px; }
+.dupla > * { flex:1; min-width:0; }
+fieldset { border:0; border-top:2px solid var(--linha); margin-top:22px; min-width:0; }
+.ef { border-left:2px solid var(--linha); padding-left:10px; margin-top:16px; }
+.ef.gravando { border-left-color:var(--dir); }
+#aviso { padding:8px 12px; color:var(--dir); }
+@media (max-height:520px) { #palco { position:static; } }
+</style>
+</head>
+<body>
+<header>
+  <select id="musica" aria-label="Música"></select>
+  <button id="nova">Nova</button>
+  <button id="editar">Editar</button>
+</header>
+<p id="aviso" hidden></p>
+<div id="palco">
+  <div id="video"><div id="yt"></div></div>
+  <div id="agora"></div>
+  <div id="teclado"></div>
+  <div id="controles">
+    <button id="parar">Parar</button>
+    <button id="repetir" aria-pressed="false">Repetir</button>
+    <div class="vel" role="group" aria-label="Velocidade">
+      <button data-v="0.5" aria-pressed="false">0.5</button>
+      <button data-v="0.75" aria-pressed="false">0.75</button>
+      <button data-v="1" aria-pressed="true">1x</button>
+    </div>
+  </div>
+</div>
+<main id="lista"></main>
+
+<script src="notas.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+// texto sempre entra por textContent/value: nada do usuário vira HTML
+const el = (tag, props = {}, ...filhos) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...filhos);
+  return e;
+};
+const botao = (rotulo, acao) => el('button', { type: 'button', textContent: rotulo, onclick: acao });
+
+/* ---------- dados ---------- */
+const CHAVE = 'teclado-igreja';
+let base = [], meu = {};                 // meu[id] = música deste aparelho, ou null se excluída
+try { meu = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+const todas = () => {
+  const m = new Map(base.map(s => [s.id, s]));
+  for (const [id, s] of Object.entries(meu)) s ? m.set(id, s) : m.delete(id);
+  return [...m.values()];
+};
+const gravar = () => {
+  try { localStorage.setItem(CHAVE, JSON.stringify(meu)); return true; }
+  catch { avisar('O navegador não deixou salvar neste aparelho. Exporte o backup.'); return false; }
+};
+const avisar = t => { $('#aviso').textContent = t; $('#aviso').hidden = !t; };
+
+const txt = (v, max = 400) => String(v ?? '').slice(0, max);
+const num = v => (v === '' || v == null || !Number.isFinite(+v) || +v < 0 ? null : +v);
+// valida tudo que vem de fora (backup ou armazenamento)
+function limpar(s) {
+  if (!s || typeof s !== 'object' || !txt(s.title).trim() || !Array.isArray(s.sections)) return null;
+  return {
+    id: txt(s.id, 80) || 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    title: txt(s.title), artist: txt(s.artist), tom: txt(s.tom, 20), url: txt(s.url),
+    sections: s.sections.filter(c => c && Array.isArray(c.phrases)).map(c => ({
+      name: txt(c.name),
+      phrases: c.phrases.filter(Boolean).map(f => ({
+        name: txt(f.name), text: txt(f.text, 2000), start: num(f.start), end: num(f.end), obs: txt(f.obs),
+        ev: Array.isArray(f.ev) ? f.ev.filter(e => Array.isArray(e) && num(e[0]) != null && num(e[1]) != null &&
+          Array.isArray(e[2]) && e[2].every(m => Number.isInteger(m) && m >= 24 && m <= 108)).slice(0, 600) : null
+      }))
+    }))
+  };
+}
+const idVideo = url => (String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+const eventos = f => (f.ev && f.ev.length ? f.ev : eventosDoTexto(f.text, f.start, f.end));
+
+/* ---------- teclado e som ---------- */
+let faixa = '';
+function desenharTeclado(notas) {
+  let lo = notas.length ? Math.min(...notas) : 60, hi = notas.length ? Math.max(...notas) : 83;
+  lo -= lo % 12; hi += 11 - (hi % 12);
+  if (hi - lo < 23) hi = lo + 23;
+  if (faixa === lo + '-' + hi) return;
+  faixa = lo + '-' + hi;
+  const t = $('#teclado');
+  t.textContent = '';
+  const nBrancas = [...Array(hi - lo + 1)].filter((_, i) => !NOMES[(lo + i) % 12].includes('#')).length;
+  t.classList.toggle('cheio', nBrancas > 16);
+  let w = 0;
+  for (let m = lo; m <= hi; m++) {
+    const nome = NOMES[m % 12], preta = nome.includes('#');
+    const k = el('div', { className: 'tecla ' + (preta ? 'preta' : 'branca') });
+    k.dataset.m = m;
+    if (m % 12 === 0) k.append(el('b', { textContent: m / 12 - 1 }));
+    k.append(el('span', { textContent: nome }));
+    if (!preta) k.append(el('small', { textContent: emPortugues(nome) }));
+    if (preta) { k.style.left = (w - 0.33) * 100 / nBrancas + '%'; k.style.width = 66 / nBrancas + '%'; }
+    else w++;
+    t.append(k);
+  }
+}
+
+let ctx;
+const vozes = new Set();
+function tom(midi, quando, dur) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, .4, .2, .08, .04])));
+  o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  g.gain.setValueAtTime(0, quando);
+  g.gain.linearRampToValueAtTime(.18, quando + .01);
+  g.gain.exponentialRampToValueAtTime(.05, quando + dur);
+  g.gain.linearRampToValueAtTime(0, quando + dur + .15);
+  o.connect(g).connect(ctx.destination);
+  o.start(quando); o.stop(quando + dur + .2);
+  vozes.add(o); o.onended = () => vozes.delete(o);
+}
+function ligarAudio() {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+}
+
+$('#teclado').addEventListener('pointerdown', e => {
+  const k = e.target.closest('.tecla');
+  if (!k) return;
+  ligarAudio();
+  const m = +k.dataset.m;
+  tom(m, ctx.currentTime, .5);
+  k.classList.add('on');
+  setTimeout(() => k.classList.remove('on'), 250);
+  if (gravandoEm) {
+    gravandoEm.value = (gravandoEm.value.trim() + ' ' + NOMES[m % 12] + (Math.floor(m / 12) - 1)).trim();
+  }
+});
+
+/* ---------- tocar ---------- */
+let atual = null, toc = null, vel = 1, repetir = false, gravandoEm = null;
+
+function acender(ev, t) {
+  const on = new Map();
+  let i = -1, idx = -1;
+  for (const [ini, dur, notas, esq] of ev) {
+    if (!esq) i++;
+    if (t >= ini && t < ini + Math.max(dur, .09)) {
+      notas.forEach(m => on.set(m, esq));
+      if (!esq) idx = i;
+    }
+  }
+  for (const k of $('#teclado').children) {
+    const m = +k.dataset.m;
+    k.classList.toggle('on', on.has(m));
+    k.classList.toggle('esq', !!on.get(m));
+  }
+  [...$('#agora').children].forEach((s, n) => s.classList.toggle('on', n === idx));
+}
+
+function parar(pausarVideo = true) {
+  if (toc && toc.tipo === 'video' && pausarVideo && pronto) yt.pauseVideo();
+  toc = null;
+  vozes.forEach(o => { try { o.stop(); } catch {} });
+  vozes.clear();
+  acender([], 0);
+}
+
+function mostrar(f, caixa) {
+  parar();
+  atual = f;
+  document.querySelectorAll('.frase.atual').forEach(x => x.classList.remove('atual'));
+  caixa?.classList.add('atual');
+  const ev = eventos(f);
+  desenharTeclado(ev.flatMap(e => e[2]));
+  $('#agora').replaceChildren(...pedacos(f.text).lista.map(p => el('span', { textContent: semOitava(p.txt) + (p.liga ? '~' : '') })));
+  return ev;
+}
+
+function tocarPiano(f, caixa) {
+  const ev = mostrar(f, caixa);
+  if (!ev.length) return;
+  ligarAudio();
+  const zero = ev[0][0];
+  const rel = ev.map(([t, d, n, e]) => [t - zero, d, n, e]);
+  const total = Math.max(...rel.map(e => e[0] + e[1]));
+  const q = toc = { tipo: 'piano', ev: rel, total };
+  q.agendar = () => {
+    q.ini = ctx.currentTime + .08;
+    rel.forEach(([t, d, notas]) => notas.forEach(m => tom(m, q.ini + t / vel, Math.max(d, .12) / vel)));
+  };
+  q.agendar();
+  laco(q);
+}
+
+let yt = null, pronto = false, videoAtual = '';
+window.onYouTubeIframeAPIReady = () => {
+  if (!videoAtual) return;
+  yt = new YT.Player('yt', {
+    videoId: videoAtual, playerVars: { playsinline: 1, rel: 0 },
+    events: { onReady: () => { pronto = true; }, onError: () => avisar('O YouTube não tocou este vídeo. Use "Só o piano".') }
+  });
+};
+function carregarVideo(id) {
+  $('#video').hidden = !id;
+  if (!id || id === videoAtual) { videoAtual = id || videoAtual; return; }
+  videoAtual = id;
+  if (pronto) yt.cueVideoById(id);
+  else if (window.YT?.Player && !yt) window.onYouTubeIframeAPIReady();
+}
+
+function tocarVideo(f, caixa) {
+  const ev = mostrar(f, caixa);
+  if (!pronto) return avisar('O vídeo ainda está carregando (precisa de internet). Toque de novo.');
+  if (f.start == null) return avisar('Esta frase não tem o tempo do vídeo. Use "Só o piano" ou preencha em Editar.');
+  avisar('');
+  yt.setPlaybackRate(vel);
+  yt.seekTo(f.start, true);
+  yt.playVideo();
+  toc = { tipo: 'video', ev, ini: f.start, fim: f.end ?? f.start + 8, chegou: false };
+  laco(toc);
+}
+
+function laco(q) {
+  if (toc !== q) return;
+  if (q.tipo === 'piano') {
+    const t = (ctx.currentTime - q.ini) * vel;
+    acender(q.ev, t);
+    if (t > q.total + .3) {
+      if (!repetir) return parar();
+      q.agendar();
+    }
+  } else {
+    const t = yt.getCurrentTime();
+    // espera o seek acontecer antes de medir o fim
+    if (!q.chegou) q.chegou = t >= q.ini - 1.5 && t < q.fim;
+    else {
+      acender(q.ev, t);
+      if (t >= q.fim) {
+        if (!repetir) return parar();
+        q.chegou = false; yt.seekTo(q.ini, true);
+      } else if (t < q.ini - 2) return parar(false);
+    }
+  }
+  requestAnimationFrame(() => laco(q));
+}
+
+$('#parar').onclick = () => parar();
+$('#repetir').onclick = e => { repetir = !repetir; e.target.setAttribute('aria-pressed', repetir); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+  const eraPiano = toc?.tipo === 'piano';
+  vel = +b.dataset.v;
+  document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (eraPiano) parar();
+  if (pronto) yt.setPlaybackRate(vel);
+});
+
+/* ---------- lista ---------- */
+let idAtual = '';
+const musicaAtual = () => todas().find(s => s.id === idAtual);
+
+function listar(id) {
+  parar();
+  gravandoEm = null;
+  const lista = todas();
+  const s = lista.find(x => x.id === id) || lista[0];
+  idAtual = s?.id || '';
+  $('#musica').replaceChildren(...lista.map(x => el('option', { value: x.id, textContent: x.title + (x.tom ? ` (${x.tom})` : ''), selected: x.id === idAtual })));
+  $('#editar').hidden = !s;
+  const main = $('#lista');
+  main.textContent = '';
+  carregarVideo(idVideo(s?.url || ''));
+  let primeira = null;
+  s?.sections.forEach(sec => {
+    main.append(el('h2', { textContent: sec.name }));
+    sec.phrases.forEach(f => {
+      const caixa = el('div', { className: 'frase' },
+        el('h3', { textContent: f.name }),
+        el('p', { className: 'notas', textContent: semOitava(f.text) }),
+        el('p', { className: 'pt', textContent: emPortugues(semOitava(f.text)) }));
+      if (f.obs) caixa.append(el('p', { className: 'obs', textContent: f.obs }));
+      const acoes = el('div', { className: 'acoes' });
+      if (videoAtual && idVideo(s.url) && f.start != null) acoes.append(botao('▶ Ouvir no vídeo', () => tocarVideo(f, caixa)));
+      acoes.append(botao('♪ Só o piano', () => tocarPiano(f, caixa)));
+      caixa.append(acoes);
+      main.append(caixa);
+      primeira ||= [f, caixa];
+    });
+  });
+  if (primeira) mostrar(...primeira);
+  else { atual = null; $('#agora').textContent = ''; desenharTeclado([]); }
+
+  if (s) main.append(el('h2', { textContent: 'Tudo em texto' }), el('pre', {
+    textContent: `${s.title.toUpperCase()} (${s.tom})\n` + s.sections.map(c =>
+      `\n${c.name.toUpperCase()}\n` + [...new Set(c.phrases.map(f => semOitava(f.text)))].join('\n')).join('\n')
+  }));
+  main.append(el('h2', { textContent: 'Backup' }), el('div', { className: 'acoes' },
+    botao('Exportar', exportar), botao('Importar', () => arquivo.click())));
+}
+$('#musica').onchange = e => listar(e.target.value);
+
+/* ---------- backup ---------- */
+function exportar() {
+  const a = el('a', { download: 'musicas-teclado.json', href: URL.createObjectURL(new Blob([JSON.stringify({ songs: todas() })], { type: 'application/json' })) });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const arquivo = el('input', { type: 'file', accept: '.json,application/json' });
+arquivo.onchange = async () => {
+  try {
+    const dados = JSON.parse(await arquivo.files[0].text());
+    const boas = (dados.songs || []).map(limpar).filter(Boolean);
+    if (!boas.length) throw 0;
+    boas.forEach(s => { meu[s.id] = s; });
+    if (gravar()) avisar(boas.length + ' música(s) importada(s).');
+    listar(boas[0].id);
+  } catch { avisar('Arquivo de backup inválido.'); }
+  arquivo.value = '';
+};
+
+/* ---------- cadastro ---------- */
+function campo(rotulo, valor, extra = {}) {
+  const input = el('input', { value: valor ?? '', ...extra });
+  return [el('label', {}, rotulo, input), input];
+}
+
+function editar(s) {
+  parar();
+  const main = $('#lista');
+  main.textContent = '';
+  const [lt, titulo] = campo('Título', s?.title, { required: true });
+  const [lm, tomI] = campo('Tom', s?.tom);
+  const [lu, url] = campo('Link do YouTube', s?.url, { type: 'url', inputMode: 'url' });
+  url.onchange = () => carregarVideo(idVideo(url.value));
+  const secoes = el('div');
+  const form = el('form', {}, el('h2', { textContent: s ? 'Editar música' : 'Nova música' }), lt, lm, lu,
+    el('p', { className: 'obs', textContent: 'Notas: G# D# A#~B (~ liga rápido; G#+B = juntas; "Acordes: G#m E B F#"). Ou aperte "Pelas teclas" e toque no teclado.' }),
+    secoes);
+
+  const novaFrase = (alvo, f = {}) => {
+    const [ln, nome] = campo('Nome da frase', f.name);
+    const [lx, notas] = campo('Notas', f.text, { autocapitalize: 'characters' });
+    const [li, ini] = campo('Início (segundos)', f.start, { type: 'number', step: 'any', min: 0 });
+    const [lf, fim] = campo('Fim (segundos)', f.end, { type: 'number', step: 'any', min: 0 });
+    const agora = input => () => { if (pronto) input.value = yt.getCurrentTime().toFixed(1); };
+    const caixa = el('div', { className: 'ef' }, ln, lx, el('div', { className: 'dupla' }, li, lf));
+    const pelas = botao('Pelas teclas', () => {
+      const ligar = gravandoEm !== notas;
+      document.querySelectorAll('.ef').forEach(x => x.classList.remove('gravando'));
+      gravandoEm = ligar ? notas : null;
+      caixa.classList.toggle('gravando', ligar);
+      desenharTeclado([60, 83]);
+    });
+    caixa.append(el('div', { className: 'acoes' }, pelas,
+      botao('Apagar última', () => { notas.value = notas.value.trim().split(/\s+/).slice(0, -1).join(' '); }),
+      botao('Início = vídeo agora', agora(ini)), botao('Fim = vídeo agora', agora(fim)),
+      botao('Remover frase', () => { gravandoEm = null; caixa.remove(); })));
+    // mantém os tempos nota a nota se o texto e o trecho não mudarem
+    caixa.ler = () => {
+      const n = { name: nome.value, text: notas.value, start: num(ini.value), end: num(fim.value), obs: f.obs };
+      if (n.text === f.text && n.start === f.start && n.end === f.end) n.ev = f.ev;
+      return n;
+    };
+    alvo.append(caixa);
+  };
+  const novaSecao = (c = { name: '', phrases: [{}] }) => {
+    const [ln, nome] = campo('Seção (Introdução, Refrão...)', c.name);
+    const frases = el('div');
+    const caixa = el('fieldset', {}, ln, frases);
+    caixa.append(el('div', { className: 'acoes' },
+      botao('+ frase', () => novaFrase(frases)), botao('Remover seção', () => { gravandoEm = null; caixa.remove(); })));
+    caixa.ler = () => ({ name: nome.value, phrases: [...frases.children].map(x => x.ler()).filter(f => f.text.trim()) });
+    c.phrases.forEach(f => novaFrase(frases, f));
+    secoes.append(caixa);
+  };
+  (s?.sections || [{ name: 'Introdução', phrases: [{}] }]).forEach(novaSecao);
+
+  const rodape = el('div', { className: 'acoes' }, botao('+ seção', () => novaSecao()),
+    el('button', { type: 'submit', textContent: 'Salvar música' }), botao('Cancelar', () => listar(idAtual)));
+  if (s) rodape.append(botao('Excluir música', () => {
+    if (!confirm(`Excluir "${s.title}" deste aparelho?`)) return;
+    base.some(x => x.id === s.id) ? (meu[s.id] = null) : delete meu[s.id];
+    gravar(); listar();
+  }));
+  if (s && meu[s.id] && base.some(x => x.id === s.id)) rodape.append(botao('Voltar ao original', () => {
+    if (!confirm('Descartar suas mudanças nesta música?')) return;
+    delete meu[s.id]; gravar(); listar(s.id);
+  }));
+  form.append(rodape);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const n = limpar({ id: s?.id, title: titulo.value, artist: s?.artist, tom: tomI.value, url: url.value,
+      sections: [...secoes.children].map(x => x.ler()).filter(c => c.phrases.length) });
+    if (!n) return avisar('Escreva o título da música.');
+    meu[n.id] = n;
+    if (gravar()) avisar('');
+    listar(n.id);
+  };
+  main.append(form);
+}
+$('#nova').onclick = () => editar(null);
+$('#editar').onclick = () => editar(musicaAtual());
+
+/* ---------- início ---------- */
+(async () => {
+  try {
+    const r = await fetch('songs.json', { cache: 'no-cache' });
+    base = (await r.json()).songs.map(limpar).filter(Boolean);
+  } catch { avisar('Não consegui ler o songs.json. Abra pelo site, não direto do arquivo.'); }
+  for (const [id, s] of Object.entries(meu)) if (s) meu[id] = limpar(s);
+  listar();
+  document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api' }));
+})();
+</script>
+</body>
+</html>

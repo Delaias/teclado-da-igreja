@@ -1,0 +1,25 @@
+// node teste.js
+const assert = require('assert');
+const { emPortugues, semOitava, pedacos, eventosDoTexto } = require('./notas.js');
+
+const midis = (t) => eventosDoTexto(t).filter(e => !e[3]).map(e => e[2]);
+assert.deepStrictEqual(pedacos('G# D# - A#~B A# G# G# E -/ B').lista.map(p => p.txt),
+  ['G#', 'D#', 'A#', 'B', 'A#', 'G#', 'G#', 'E', 'B']);
+assert.deepStrictEqual(midis('G#5 D#5 A#5~B5'), [[80], [75], [82], [83]]);
+assert.deepStrictEqual(midis('B4 C#'), [[71], [73]]);        // oitava mais perto
+assert.deepStrictEqual(midis('Bb4'), [[70]]);
+assert.deepStrictEqual(midis('C5+E5+G5'), [[72, 76, 79]]);
+assert.deepStrictEqual(midis('Acordes: G#m7 E'), [[68, 71, 75, 78], [64, 68, 71]]);
+assert.deepStrictEqual(midis('Deus é bom'), []);             // palavra não vira nota
+assert.strictEqual(eventosDoTexto('C D', 10, 14)[1][0], 12);
+assert.strictEqual(emPortugues('G# D# A#~B'), 'Sol# Ré# Lá#~Si');
+assert.strictEqual(semOitava('G#5 D#4 G#m7'), 'G# D# G#m7');
+
+// músicas do arquivo: texto e tempos têm de bater
+for (const s of require('./songs.json').songs)
+  for (const sec of s.sections) for (const f of sec.phrases) {
+    const n = pedacos(f.text).lista.length;
+    assert.strictEqual(f.ev.filter(e => !e[3]).length, n, `${sec.name} / ${f.name}: texto x eventos`);
+    for (const [t, d] of f.ev) assert(t >= f.start - 0.2 && t < f.end && d > 0, `${f.name}: tempo ${t}`);
+  }
+console.log('ok');
