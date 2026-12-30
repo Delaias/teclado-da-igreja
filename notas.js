@@ -3,7 +3,7 @@ const NOMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const PT = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
 
-const emPortugues = txt => txt.replace(/(?<![A-Za-zÀ-ú])([A-G])([#b]?)(?=\d?(?:m7|m|7)?(?![A-Za-zÀ-ú]))/g,
+const emPortugues = txt => txt.replace(/(?<![A-Za-zÀ-ú])([A-G])([#b]?)(?=\d?(?:sus4|m7|m|7)?(?![A-Za-zÀ-ú]))/g,
   (_, n, a) => PT[n] + a);
 
 // some o número da oitava só na tela: "G#5" -> "G#", mas "G#m7" fica igual
@@ -14,7 +14,7 @@ function pedacos(texto) {
   const acordes = /^\s*acordes:/i.test(texto);
   const corpo = texto.replace(/^\s*acordes:/i, '');
   const re = acordes
-    ? /[A-G][#b]?(?:m7|m|7)?(?![A-Za-z#])/g
+    ? /(?<![A-Za-zÀ-ú])[A-G][#b]?(?:sus4|m7|m|7)?(?:\/[A-G][#b]?)?(?![A-Za-z#])/g
     : /(?<![A-Za-zÀ-ú])[A-G][#b]?\d?(?:\+[A-G][#b]?\d?)*(?![A-Za-zÀ-ú0-9#])/g;
   return { acordes, lista: [...corpo.matchAll(re)].map(m => ({ txt: m[0], liga: corpo[m.index + m[0].length] === '~' })) };
 }
@@ -42,10 +42,11 @@ function eventosDoTexto(texto, inicio, fim) {
   lista.forEach((p, i) => {
     const d = passo * peso[i];
     if (acordes) {
-      const [, r, q] = p.txt.match(/^([A-G][#b]?)(.*)$/);
+      const [, r, q, baixo] = p.txt.match(/^([A-G][#b]?)([^/]*)(?:\/(.+))?$/);
       const raiz = 60 + classe(r);
-      const notas = [0, q.startsWith('m') ? 3 : 4, 7].concat(q.includes('7') ? [10] : []).map(x => raiz + x);
-      ev.push([t, d * 0.95, notas], [t, d * 0.95, [raiz - 12], 1]);
+      const terca = q === 'sus4' ? 5 : q.startsWith('m') ? 3 : 4;
+      const notas = [0, terca, 7].concat(q.endsWith('7') ? [10] : []).map(x => raiz + x);
+      ev.push([t, d * 0.95, notas], [t, d * 0.95, [48 + classe(baixo || r)], 1]);
     } else {
       const notas = p.txt.split('+').map(n => (anterior = midiDe(n, anterior)));
       ev.push([t, d * 0.95, notas]);
