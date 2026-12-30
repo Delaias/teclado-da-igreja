@@ -1,6 +1,7 @@
 // node teste.js
 const assert = require('assert');
-const { emPortugues, semOitava, pedacos, eventosDoTexto, eLinhaDeAcordes, tituloDeParte, chaveDaParte, lerCifra, palavrasDaCifra } = require('./notas.js');
+const { emPortugues, semOitava, pedacos, eventosDoTexto, eLinhaDeAcordes, tituloDeParte, chaveDaParte, lerCifra, palavrasDaCifra,
+  notasDoAcorde, transporTexto, transporCifra, transporTom, desvio } = require('./notas.js');
 
 const midis = (t) => eventosDoTexto(t).filter(e => !e[3]).map(e => e[2]);
 assert.deepStrictEqual(pedacos('G# D# - A#~B A# G# G# E -/ B').lista.map(p => p.txt),
@@ -32,6 +33,28 @@ assert.deepStrictEqual(lerCifra('[Intro] G D\n\n[Refrão]\n  C      G\n  linha d
 const pal = palavrasDaCifra('C    G        D', 'linha de teste');
 assert.deepStrictEqual(pal.map(p => p.map(x => x.acorde + '|' + x.texto)), [['C|linha', 'G| '], ['|de '], ['|teste', 'D|']]);
 assert.strictEqual(pal.flat().map(x => x.texto).join(''), 'linha de teste');
+
+// tom: G#m -> C#m (5 meios tons acima)
+assert.strictEqual(transporTom('G#m', 5), 'C#m');
+assert.strictEqual(transporTexto('G# D# - A#~B A# G# G# E', 5), 'C# G# - D#~E D# C# C# A');
+assert.strictEqual(transporTexto('Acordes: G#m7 E B F#/A# F#sus4', 5), 'Acordes: C#m7 A E B/D# Bsus4');
+assert.strictEqual(transporTexto('B4 C5', 1), 'C5 C#5');
+assert.strictEqual(transporTexto('G# E', -12), 'G# E');
+assert.strictEqual(transporCifra('G#m7      E/G#  Bb7', 5), 'C#m7      A/C#  D#7');
+assert.strictEqual(transporCifra('E    B', 1), 'F    C');
+assert.strictEqual(emPortugues(transporTexto('G#', 5)), 'Dó#');
+assert.strictEqual(desvio(5), 5); assert.strictEqual(desvio(7), -5); assert.strictEqual(desvio(-1), -1);
+const acorde = n => [...notasDoAcorde(n).notas, notasDoAcorde(n).baixo];
+assert.deepStrictEqual(acorde('C'), [60, 64, 67, 48]);
+assert.deepStrictEqual(acorde('C#m7'), [61, 64, 68, 71, 49]);
+assert.deepStrictEqual(acorde('C7M'), [60, 64, 67, 71, 48]);
+assert.deepStrictEqual(acorde('C9'), [60, 64, 67, 74, 48]);
+assert.deepStrictEqual(acorde('Bm7(b5)'), [71, 74, 77, 81, 59]);
+assert.deepStrictEqual(acorde('D/F#'), [62, 66, 69, 54]);
+assert.deepStrictEqual(acorde('Gsus4'), [67, 72, 74, 55]);
+
+assert.deepStrictEqual(pedacos('Acordes: C7M - Dm7(b5) Gadd9 A7/9 | E°').lista.map(p => p.txt), ['C7M', 'Dm7(b5)', 'Gadd9', 'A7/9', 'E°']);
+assert.strictEqual(emPortugues('C7M Gadd9 Bb6'), 'Dó7M Soladd9 Sib6');
 
 // músicas do arquivo: texto e tempos têm de bater
 for (const s of require('./songs.json').songs)
