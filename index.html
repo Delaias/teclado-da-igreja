@@ -8,9 +8,9 @@
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme:light; --fundo:#fbfbf9; --texto:#1d1f1e; --fraco:#70746f; --linha:#e6e6e1; --cor:#1f7a63; --cor-clara:#a9d4c6;
+:root { --original:#a45a0c; color-scheme:light; --fundo:#fbfbf9; --texto:#1d1f1e; --fraco:#70746f; --linha:#e6e6e1; --cor:#1f7a63; --cor-clara:#a9d4c6;
   --branca:#fff; --preta:#2a2c2b; --borda:#d5d5cf; --f:19px; }
-:root[data-tema=escuro] { color-scheme:dark; --fundo:#121413; --texto:#e8e9e6; --fraco:#8f948f; --linha:#272b29; --cor:#6fc7ab; --cor-clara:#356b5a;
+:root[data-tema=escuro] { --original:#e6a85a; color-scheme:dark; --fundo:#121413; --texto:#e8e9e6; --fraco:#8f948f; --linha:#272b29; --cor:#6fc7ab; --cor-clara:#356b5a;
   --branca:#dcded9; --preta:#0a0b0b; --borda:#121413; }
 * { box-sizing:border-box; margin:0; padding:0; }
 [hidden] { display:none !important; }
@@ -35,6 +35,7 @@ h1 { font-size:28px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
 .tom select { min-height:44px; background:transparent; border:0; border-bottom:1px solid var(--linha); border-radius:0; color:var(--cor); font-weight:600; font-size:18px; padding:0 4px; }
 .tom select option { background:var(--fundo); }
 .tom .passo { font-size:22px; color:var(--texto); }
+.tom .original { flex-basis:100%; color:var(--original); font-weight:600; }
 .tom .voltar { font-size:14px; margin-left:8px; }
 .youtube { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; margin:10px 0 4px; padding:0 18px; border:1px solid var(--cor); border-radius:8px; background:color-mix(in srgb, var(--cor) 9%, transparent); color:var(--cor); font-weight:600; text-decoration:none; }
 .youtube:active { background:color-mix(in srgb, var(--cor) 22%, transparent); }
@@ -782,7 +783,7 @@ function cabecalho(s) {
   const menos = botao('−', () => mudarTom(n - 1), 'passo'), mais = botao('+', () => mudarTom(n + 1), 'passo');
   menos.setAttribute('aria-label', 'Meio tom abaixo');
   mais.setAttribute('aria-label', 'Meio tom acima');
-  $('#tom').replaceChildren('Tom', menos, escolha, mais, ...(n ? [botao('voltar ao original', () => mudarTom(0), 'voltar')] : []));
+  $('#tom').replaceChildren('Tom', menos, escolha, mais, ...(s.tom ? [el('span', { className: 'original', textContent: 'Tom original: ' + s.tom })] : []), ...(n ? [botao('voltar ao original', () => mudarTom(0), 'voltar')] : []));
 
   const yt = $('#youtube'), id = idVideo(s.url);
   yt.textContent = '';
