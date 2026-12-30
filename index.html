@@ -36,6 +36,8 @@ h1 { font-size:28px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
 .tom select option { background:var(--fundo); }
 .tom .passo { font-size:22px; color:var(--texto); }
 .tom .original { flex-basis:100%; color:var(--original); font-weight:600; }
+.tom button[aria-pressed=true] { color:var(--cor); font-weight:600; text-decoration:underline; text-underline-offset:6px; }
+.tom button[aria-pressed] { padding:0 8px; }
 .tom .voltar { font-size:14px; margin-left:8px; }
 .youtube { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; margin:10px 0 4px; padding:0 18px; border:1px solid var(--cor); border-radius:8px; background:color-mix(in srgb, var(--cor) 9%, transparent); color:var(--cor); font-weight:600; text-decoration:none; }
 .youtube:active { background:color-mix(in srgb, var(--cor) 22%, transparent); }
@@ -160,6 +162,7 @@ form .acoes button { font-size:15px; }
   <h1 id="nome"></h1>
   <p class="sub" id="sub"></p>
   <div class="tom" id="tom"></div>
+  <div class="tom" id="tempo"></div>
   <div id="youtube"></div>
   <div class="barra" id="barra"></div>
   <div class="modos" id="modos" role="group" aria-label="O que mostrar"></div>
@@ -178,7 +181,7 @@ form .acoes button { font-size:15px; }
 <dialog id="folha"></dialog>
 <dialog id="acorde" aria-label="Acorde"></dialog>
 
-<script src="notas.js?v=5"></script>
+<script src="notas.js?v=6"></script>
 <script>
 const $ = s => document.querySelector(s);
 // texto sempre entra por textContent/value: nada do usuário vira HTML
@@ -232,7 +235,7 @@ function limpar(s) {
       id: txt(c.id, 80) || 's' + i, name: txt(c.name), dica: txt(c.dica),
       phrases: c.phrases.filter(Boolean).map((f, j) => ({
         id: txt(f.id, 80) || `f${i}-${j}`,
-        name: txt(f.name), text: txt(f.text, 2000), start: num(f.start), end: num(f.end), obs: txt(f.obs),
+        name: txt(f.name), text: txt(f.text, 2000), start: num(f.start), end: num(f.end), obs: txt(f.obs), fator: f.fator > .4 && f.fator < 2.5 ? +f.fator : 1,
         ev: Array.isArray(f.ev) ? f.ev.filter(e => Array.isArray(e) && num(e[0]) != null && num(e[1]) != null &&
           Array.isArray(e[2]) && e[2].every(m => Number.isInteger(m) && m >= 24 && m <= 108)).slice(0, 600) : null
       }))
@@ -412,10 +415,11 @@ function tocarPiano(f, caixa, spans) {
   const zero = ev[0][0];
   const rel = ev.map(([t, d, n, e]) => [t - zero, d, n, e]);
   const total = Math.max(...rel.map(e => e[0] + e[1]));
-  const q = toc = { tipo: 'piano', ev: rel, total };
+  const mult = ajuste.tempoOriginal ? 1 / (f.fator || 1) : 1;
+  const q = toc = { tipo: 'piano', ev: rel, total, mult };
   q.agendar = () => {
     q.ini = ctx.currentTime + .08;
-    rel.forEach(([t, d, notas]) => notas.forEach(m => tom(m, q.ini + t / vel, Math.max(d, .18) / vel)));
+    rel.forEach(([t, d, notas]) => notas.forEach(m => tom(m, q.ini + t / (vel * mult), Math.max(d, .18) / (vel * mult))));
   };
   q.agendar();
   icone(atual.play, true);
@@ -462,7 +466,7 @@ function tocarVideo(s, f, caixa, spans) {
 function laco(q) {
   if (toc !== q) return;
   if (q.tipo === 'piano') {
-    const t = (ctx.currentTime - q.ini) * vel;
+    const t = (ctx.currentTime - q.ini) * vel * q.mult;
     acender(q.ev, t);
     if (t > q.total + .3) {
       if (!repetir) return parar();
@@ -484,6 +488,7 @@ function laco(q) {
 }
 
 $('#fechar-video').onclick = fecharVideo;
+const mudarRitmoVideo = v => yt.setPlaybackRate(v);
 function mudarVelocidade() {
   if (toc?.tipo === 'piano') parar();
   vel = vel === 1 ? .75 : vel === .75 ? .5 : 1;
@@ -785,6 +790,15 @@ function cabecalho(s) {
   mais.setAttribute('aria-label', 'Meio tom acima');
   $('#tom').replaceChildren('Tom', menos, escolha, mais, ...(s.tom ? [el('span', { className: 'original', textContent: 'Tom original: ' + s.tom })] : []), ...(n ? [botao('voltar ao original', () => mudarTom(0), 'voltar')] : []));
 
+  // "Professor" só existe onde o vídeo dele está num andamento diferente da gravação
+  const temProfessor = s.sections.some(c => c.phrases.some(f => f.fator && f.fator !== 1));
+  const passo = (nome, ligado, fazer) => { const x = botao(nome, () => { parar(); fazer(); redesenhar(); }); x.setAttribute('aria-pressed', String(ligado)); return x; };
+  const orig = !!ajuste.tempoOriginal;
+  const usar = (o, v) => () => { ajuste.tempoOriginal = o; salvar(CHAVE_AJUSTE, ajuste); vel = v; if (pronto) mudarRitmoVideo(v); };
+  $('#tempo').replaceChildren('Tempo', ...(temProfessor
+    ? [passo('Professor', !orig && vel === 1, usar(false, 1)), passo('Original', orig && vel === 1, usar(true, 1))]
+    : [passo('Devagar', vel < 1, usar(true, .75)), passo('Original', vel === 1, usar(true, 1))]));
+
   const yt = $('#youtube'), id = idVideo(s.url);
   yt.textContent = '';
   if (id) {
@@ -996,7 +1010,7 @@ function editar(s) {
 (async () => {
   aplicar();
   try {
-    const r = await fetch('songs.json?v=5', { cache: 'no-cache' });
+    const r = await fetch('songs.json?v=6', { cache: 'no-cache' });
     base = (await r.json()).songs.map(limpar).filter(Boolean);
   } catch { avisar('Não consegui ler o songs.json. Abra pelo site, não direto do arquivo.'); }
   for (const [id, s] of Object.entries(meu)) if (s) meu[id] = limpar(s);
