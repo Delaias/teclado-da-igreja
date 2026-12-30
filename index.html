@@ -178,7 +178,7 @@ form .acoes button { font-size:15px; }
 <dialog id="folha"></dialog>
 <dialog id="acorde" aria-label="Acorde"></dialog>
 
-<script src="notas.js?v=3"></script>
+<script src="notas.js?v=5"></script>
 <script>
 const $ = s => document.querySelector(s);
 // texto sempre entra por textContent/value: nada do usuário vira HTML
@@ -996,7 +996,7 @@ function editar(s) {
 (async () => {
   aplicar();
   try {
-    const r = await fetch('songs.json', { cache: 'no-cache' });
+    const r = await fetch('songs.json?v=5', { cache: 'no-cache' });
     base = (await r.json()).songs.map(limpar).filter(Boolean);
   } catch { avisar('Não consegui ler o songs.json. Abra pelo site, não direto do arquivo.'); }
   for (const [id, s] of Object.entries(meu)) if (s) meu[id] = limpar(s);
