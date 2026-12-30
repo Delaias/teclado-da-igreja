@@ -22,26 +22,33 @@ a.acao { display:inline-flex; align-items:center; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--cor); outline-offset:2px; }
 .coluna { max-width:640px; margin:0 auto; padding:0 20px; }
 
-header { padding-top:6px; }
-.topo { display:flex; justify-content:flex-end; gap:18px; margin-right:-4px; }
-.topo button, .barra button, .barra a { color:var(--fraco); font-size:15px; }
-.titulo { position:relative; margin-top:8px; }
-.titulo h1 { font-size:30px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
-.titulo select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; font-size:16px; }
-.titulo:focus-within h1 { outline:2px solid var(--cor); }
-.titulo h1 i { font-style:normal; font-size:15px; color:var(--fraco); margin-left:8px; }
-.sub { color:var(--fraco); margin-top:4px; }
-.barra { display:flex; flex-wrap:wrap; column-gap:18px; margin-top:6px; }
-
-main > section:first-child { margin-top:28px; }
+#abas { position:sticky; top:0; z-index:2; background:var(--fundo); border-bottom:1px solid var(--linha); }
+#abas .coluna { display:flex; align-items:center; gap:18px; }
+#abas button { font-size:15px; color:var(--fraco); }
+#abas .aba { font-size:16px; border-bottom:2px solid transparent; }
+#abas .aba[aria-current=page] { color:var(--texto); font-weight:500; border-bottom-color:var(--cor); }
+#tema { margin-left:auto; }
+header { padding-top:22px; }
+h1 { font-size:28px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
+.sub { margin-top:4px; font-size:17px; color:var(--cor); }
+.tom { color:var(--fraco); font-size:15px; margin-top:6px; }
+.tom b { color:var(--cor); font-weight:600; }
+.barra { display:flex; flex-wrap:wrap; column-gap:18px; }
+.barra button, .barra a { color:var(--fraco); font-size:15px; }
+.nova { display:block; width:100%; text-align:left; color:var(--cor); font-weight:600; font-size:18px; border-bottom:1px solid var(--linha); margin-top:8px; }
+.musica { display:block; width:100%; text-align:left; padding:12px 0; border-bottom:1px solid var(--linha); }
+.musica b { display:block; font-size:19px; font-weight:500; }
+.musica span { font-size:14px; color:var(--fraco); }
+.musica.aberta b { color:var(--cor); }
 main { padding-bottom:calc(var(--doca, 200px) + 40px); }
 section { margin-top:40px; }
 h2 { font-size:21px; font-weight:500; }
 .dica { color:var(--fraco); font-size:15px; margin:2px 0 6px; }
 
-.frase { display:flex; align-items:flex-start; gap:6px; }
-.frase .tocar { flex:1; min-width:0; display:block; text-align:left; padding:9px 0 9px 14px; border-left:2px solid var(--linha); }
-.frase.atual .tocar { border-left-color:var(--cor); }
+.frase { display:flex; align-items:flex-start; gap:2px; }
+.frase .play { flex:none; width:44px; margin-left:-12px; margin-top:9px; color:var(--cor); }
+.play svg { width:18px; height:18px; fill:currentColor; vertical-align:middle; }
+.frase .tocar { flex:1; min-width:0; display:block; text-align:left; padding:9px 0; }
 .rotulo { display:block; font-size:13px; color:var(--fraco); }
 .frase.atual .rotulo { color:var(--cor); }
 .notas { display:flex; flex-wrap:wrap; column-gap:.34em; font-size:var(--f); font-weight:500; line-height:1.3; }
@@ -54,13 +61,20 @@ h2 { font-size:21px; font-weight:500; }
 
 .letra { margin-top:8px; }
 .verso { margin-top:2px; }
-.linha { display:block; width:100%; text-align:left; font-size:var(--f); font-weight:300; line-height:1.3; padding:4px 0; }
+.linha { display:block; width:100%; min-height:0; text-align:left; font-size:var(--f); font-weight:300; line-height:1.3; padding:4px 0; }
+.linha.so-letra { min-height:36px; }
+.palavra { display:inline-flex; vertical-align:bottom; max-width:100%; }
+.pedaco { display:inline-flex; flex-direction:column; justify-content:flex-end; }
+.pedaco i, .so-acordes i { font-style:normal; font-weight:600; color:var(--cor); white-space:pre; line-height:1.25; }
+.pedaco i { padding-right:.4em; }
+.pedaco span { white-space:pre; }
+.so-acordes { display:flex; flex-wrap:wrap; column-gap:.8em; min-height:44px; align-content:center; }
+.subparte { font-size:14px; color:var(--fraco); margin-top:14px; }
 .vazio { height:14px; }
 
 #doca { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--fundo); border-top:1px solid var(--linha); padding-bottom:env(safe-area-inset-bottom); }
 #controles { display:flex; align-items:center; gap:4px; max-width:640px; margin:0 auto; padding:0 12px; }
-#controles button { padding:0 8px; font-size:15px; }
-#controles button[aria-pressed=true] { color:var(--cor); font-weight:600; }
+#controles button { padding:0 8px; font-size:14px; color:var(--fraco); }
 #tocando { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:13px; color:var(--fraco); padding-left:8px; }
 #teclado { position:relative; display:flex; height:clamp(92px,15vh,132px); max-width:760px; margin:0 auto; padding:0 6px 6px; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
 #teclas { position:relative; display:flex; flex:1; }
@@ -87,11 +101,13 @@ dialog h4 { font-size:13px; font-weight:400; color:var(--fraco); margin-top:14px
 dialog .item { display:block; width:100%; text-align:left; border-bottom:1px solid var(--linha); padding:8px 0; }
 dialog .item.marcada { color:var(--cor); font-weight:500; }
 dialog a.item { display:flex; }
-dialog textarea { width:100%; height:42vh; background:transparent; border:1px solid var(--linha); padding:10px; font-size:17px; line-height:1.35; }
+dialog input { width:100%; min-height:44px; background:transparent; border:0; border-bottom:1px solid var(--linha); font-size:17px; }
+dialog textarea { white-space:pre; width:100%; height:42vh; background:transparent; border:1px solid var(--linha); padding:10px; font-size:17px; line-height:1.35; }
 .acoes { display:flex; flex-wrap:wrap; column-gap:24px; }
 .principal { color:var(--cor); font-weight:600; }
 
 form label { display:block; margin-top:14px; font-size:13px; color:var(--fraco); }
+form textarea { display:block; width:100%; height:46vh; margin-top:6px; background:transparent; border:1px solid var(--linha); padding:10px; color:var(--texto); font-size:16px; line-height:1.35; white-space:pre; }
 form input { display:block; width:100%; min-height:44px; background:transparent; border:0; border-bottom:1px solid var(--linha); border-radius:0; color:var(--texto); font-size:16px; }
 .dupla { display:flex; gap:14px; }
 .dupla > * { flex:1; min-width:0; }
@@ -102,13 +118,16 @@ form .acoes button { font-size:15px; }
 </style>
 </head>
 <body>
-<header class="coluna">
-  <div class="topo">
-    <button id="tema" type="button">Escuro</button>
-    <button id="menu" type="button">Menu</button>
-  </div>
-  <div class="titulo"><h1 id="nome"></h1><select id="musica" aria-label="Trocar de música"></select></div>
+<nav id="abas"><div class="coluna">
+  <button id="aba-musica" class="aba" type="button">Música</button>
+  <button id="aba-lista" class="aba" type="button">Minhas músicas</button>
+  <button id="tema" type="button">Escuro</button>
+  <button id="menu" type="button">Menu</button>
+</div></nav>
+<header class="coluna" id="topo">
+  <h1 id="nome"></h1>
   <p class="sub" id="sub"></p>
+  <p class="tom" id="tom"></p>
   <div class="barra" id="barra"></div>
 </header>
 <main class="coluna" id="lista"></main>
@@ -117,9 +136,6 @@ form .acoes button { font-size:15px; }
 <p id="aviso" role="status" hidden></p>
 <div id="doca">
   <div id="controles">
-    <button id="parar" type="button">Parar</button>
-    <button id="vel" type="button" aria-label="Velocidade">1×</button>
-    <button id="repetir" type="button" aria-pressed="false">Repetir</button>
     <span id="tocando"></span>
     <button id="recolher-teclado" type="button"></button>
   </div>
@@ -145,7 +161,7 @@ const ler = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } cat
 let base = [];
 let meu = ler(CHAVE);                    // meu[id] = música deste aparelho, ou null se excluída
 const letras = ler(CHAVE_LETRA);         // letras[id] = [{ t: linha, p: id da parte, f: [ids de frases] }]
-const ajuste = { tema: 'claro', fonte: 19, pt: true, letra: true, teclado: true, ...ler(CHAVE_AJUSTE) };
+const ajuste = { tema: 'claro', fonte: 19, pt: true, letra: true, cifra: true, teclado: true, musica: '', ...ler(CHAVE_AJUSTE) };
 
 const salvar = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; }
@@ -185,7 +201,7 @@ function limpar(s) {
   };
 }
 const limparLetra = v => (Array.isArray(v) ? v.slice(0, 600).filter(l => l && typeof l === 'object').map(l => ({
-  t: txt(l.t, 300), p: txt(l.p, 80), f: Array.isArray(l.f) ? l.f.slice(0, 12).map(x => txt(x, 80)) : []
+  t: txt(l.t, 300), c: txt(l.c, 300), h: txt(l.h, 60), p: txt(l.p, 80), f: Array.isArray(l.f) ? l.f.slice(0, 12).map(x => txt(x, 80)) : []
 })) : []);
 const idVideo = url => (String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
 const eventos = f => (f.ev && f.ev.length ? f.ev : eventosDoTexto(f.text, f.start, f.end));
@@ -266,6 +282,7 @@ document.addEventListener('pointerdown', manterAcesa);
 $('#teclado').addEventListener('pointerdown', e => {
   const k = e.target.closest('.tecla');
   if (!k) return;
+  if (toc?.pausado) parar();
   ligarAudio();
   const m = +k.dataset.m;
   tom(m, ctx.currentTime, .6);
@@ -295,24 +312,46 @@ function acender(ev, t) {
   if (atual?.spans) atual.spans.forEach((s, n) => s.classList.toggle('on', n === idx));
 }
 
+const ICONE = { tocar: 'M7 4l13 8-13 8z', pausa: 'M6 4h4v16H6zM14 4h4v16h-4z' };
+function icone(botaoPlay, pausa) {
+  if (!botaoPlay) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  path.setAttribute('d', ICONE[pausa ? 'pausa' : 'tocar']);
+  svg.append(path);
+  botaoPlay.replaceChildren(svg);
+  botaoPlay.setAttribute('aria-label', pausa ? 'Pausar' : 'Tocar');
+}
+
 function parar(pausarVideo = true) {
   if (toc?.tipo === 'video' && pausarVideo && pronto) yt.pauseVideo();
   toc = null;
   vozes.forEach(o => { try { o.stop(); } catch {} });
   vozes.clear();
+  if (ctx?.state === 'suspended') ctx.resume();
   acender([], 0);
-  $('#parar').hidden = true;
+  icone(atual?.play, false);
 }
 
 function escolher(f, caixa, spans) {
   parar();
-  atual = { f, spans };
+  atual = { f, spans, play: caixa?.querySelector('.play') };
   document.querySelectorAll('.frase.atual').forEach(x => x.classList.remove('atual'));
   caixa?.classList.add('atual');
   const ev = eventos(f);
   desenharTeclado(ev.flatMap(e => e[2]));
   $('#tocando').textContent = f.name;
   return ev;
+}
+
+// a mesma frase tocando: pausa e retoma; outra frase: começa
+function alternar(f, caixa, spans) {
+  if (!toc || atual?.play !== caixa.querySelector('.play')) return tocarPiano(f, caixa, spans);
+  toc.pausado = !toc.pausado;
+  if (toc.tipo === 'video') toc.pausado ? yt.pauseVideo() : yt.playVideo();
+  else toc.pausado ? ctx.suspend() : ctx.resume();
+  icone(atual.play, !toc.pausado);
 }
 
 function tocarPiano(f, caixa, spans) {
@@ -328,7 +367,7 @@ function tocarPiano(f, caixa, spans) {
     rel.forEach(([t, d, notas]) => notas.forEach(m => tom(m, q.ini + t / vel, Math.max(d, .18) / vel)));
   };
   q.agendar();
-  $('#parar').hidden = false;
+  icone(atual.play, true);
   laco(q);
 }
 
@@ -364,7 +403,7 @@ function tocarVideo(s, f, caixa, spans) {
     yt.seekTo(f.start, true);
     yt.playVideo();
     const q = toc = { tipo: 'video', ev, ini: f.start, fim: f.end ?? f.start + 8, chegou: false };
-    $('#parar').hidden = false;
+    icone(atual.play, true);
     laco(q);
   });
 }
@@ -393,15 +432,12 @@ function laco(q) {
   requestAnimationFrame(() => laco(q));
 }
 
-$('#parar').onclick = () => parar();
 $('#fechar-video').onclick = fecharVideo;
-$('#repetir').onclick = e => { repetir = !repetir; e.target.setAttribute('aria-pressed', repetir); };
-$('#vel').onclick = () => {
+function mudarVelocidade() {
   if (toc?.tipo === 'piano') parar();
   vel = vel === 1 ? .75 : vel === .75 ? .5 : 1;
-  $('#vel').textContent = String(vel).replace('.', ',') + '×';
   if (pronto) yt.setPlaybackRate(vel);
-};
+}
 
 /* ---------- aparência ---------- */
 function aplicar() {
@@ -431,16 +467,19 @@ function abrirFolha(titulo, ...itens) {
 /* ---------- música ---------- */
 let idAtual = '';
 const musicaAtual = () => todas().find(s => s.id === idAtual);
+const daBase = s => base.some(x => x.id === s.id);
 
 function caixaFrase(s, f) {
   const spans = pedacos(f.text).lista.map(p => el('span', { textContent: semOitava(p.txt) + (p.liga ? '~' : ''), className: p.liga ? 'liga' : '' }));
-  const tocar = el('button', { type: 'button', className: 'tocar', title: 'Tocar no piano' },
-    el('span', { className: 'rotulo', textContent: '▶ ' + (f.name || 'Frase') }),
+  const tocar = el('button', { type: 'button', className: 'tocar' },
+    el('span', { className: 'rotulo', textContent: f.name || 'Frase' }),
     el('span', { className: 'notas' }, ...spans),
     el('span', { className: 'pt', textContent: emPortugues(pedacos(f.text).lista.map(p => semOitava(p.txt) + (p.liga ? '~' : ' ')).join('').trim()) }));
   if (f.obs) tocar.append(el('span', { className: 'obs', textContent: f.obs }));
-  const caixa = el('div', { className: 'frase' }, tocar);
-  tocar.onclick = () => tocarPiano(f, caixa, spans);
+  const play = el('button', { type: 'button', className: 'play' });
+  icone(play, false);
+  const caixa = el('div', { className: 'frase' }, play, tocar);
+  play.onclick = tocar.onclick = () => alternar(f, caixa, spans);
   const id = idVideo(s.url);
   if (id && f.start != null) {
     const mais = botao('⋯', () => abrirFolha(f.name || 'Frase',
@@ -450,6 +489,21 @@ function caixaFrase(s, f) {
     caixa.append(mais);
   }
   return caixa;
+}
+
+// uma linha: acordes (coloridos) em cima da letra
+function linhaDaLetra(s, l, i) {
+  // letra colada antes pode ter a linha de acordes guardada como texto
+  const c = l.c || (l.t && eLinhaDeAcordes(l.t) ? l.t : '');
+  const t = !l.c && c ? '' : l.t;
+  const cifra = ajuste.cifra && c;
+  if (!t && !cifra) return null;
+  const b = el('button', { type: 'button', className: 'linha' + (cifra ? '' : ' so-letra'), onclick: () => escolherNaLinha(s, i) });
+  if (!cifra) b.textContent = t;
+  else if (!t) b.append(el('span', { className: 'so-acordes' }, ...c.trim().split(/\s+/).map(a => el('i', { textContent: a }))));
+  else palavrasDaCifra(c, t).forEach(p => b.append(el('span', { className: 'palavra' },
+    ...p.map(x => el('span', { className: 'pedaco' }, ...(x.acorde ? [el('i', { textContent: x.acorde })] : []), el('span', { textContent: x.texto || ' ' }))))));
+  return b;
 }
 
 function desenhar(s) {
@@ -462,19 +516,22 @@ function desenhar(s) {
   s.sections.forEach((sec, n) => {
     const secao = el('section', {}, el('h2', { textContent: sec.name }));
     if (sec.dica) secao.append(el('p', { className: 'dica', textContent: sec.dica }));
-    // no topo ficam as frases que ainda não estão em cima de uma linha desta mesma parte
-    const usadas = new Set(comLetra ? linhas.filter(l => l.p === sec.id).flatMap(l => l.f) : []);
+    const minhas = comLetra ? linhas.filter(l => l.p === sec.id || (n === 0 && orfa(l))) : [];
+    // no topo ficam as frases que ainda não estão em cima de uma linha visível desta parte
+    const usadas = new Set(minhas.filter(l => l.t || (ajuste.cifra && l.c)).flatMap(l => l.f));
     sec.phrases.filter(f => !usadas.has(f.id)).forEach(f => secao.append(caixaFrase(s, f)));
-    if (comLetra) {
-      const minhas = linhas.filter(l => l.p === sec.id || (n === 0 && orfa(l)));
-      while (minhas.length && !minhas[minhas.length - 1].t) minhas.pop();
-      if (minhas.length) secao.append(el('div', { className: 'letra' }, ...minhas.map(l => {
-        if (!l.t) return el('div', { className: 'vazio' });
-        return el('div', { className: 'verso' },
-          ...l.f.filter(id => frases.has(id)).map(id => caixaFrase(s, frases.get(id))),
-          botao(l.t, () => escolherNaLinha(s, linhas.indexOf(l)), 'linha'));
-      })));
+    const letra = el('div', { className: 'letra' });
+    for (const l of minhas) {
+      if (l.h) { letra.append(el('p', { className: 'subparte', textContent: l.h })); continue; }
+      const linha = linhaDaLetra(s, l, linhas.indexOf(l));
+      if (!linha) {
+        if (!l.t && !l.c && letra.childElementCount) letra.append(el('div', { className: 'vazio' }));
+        continue;
+      }
+      letra.append(el('div', { className: 'verso' }, ...l.f.filter(id => frases.has(id)).map(id => caixaFrase(s, frases.get(id))), linha));
     }
+    while (letra.lastChild?.className === 'vazio') letra.lastChild.remove();
+    if (letra.childElementCount) secao.append(letra);
     main.append(secao);
   });
 }
@@ -482,7 +539,7 @@ function desenhar(s) {
 function escolherNaLinha(s, i) {
   const linhas = letras[s.id], l = linhas[i];
   const refazer = () => { salvar(CHAVE_LETRA, letras); const y = scrollY; desenhar(s); scrollTo(0, y); };
-  const itens = [el('p', { className: 'dica', textContent: l.t }), el('h4', { textContent: 'Frase em cima desta linha (toque para pôr ou tirar)' })];
+  const itens = [el('p', { className: 'dica', textContent: l.t || l.c }), el('h4', { textContent: 'Frase em cima desta linha (toque para pôr ou tirar)' })];
   s.sections.forEach(c => c.phrases.forEach(f => {
     const tem = l.f.includes(f.id);
     itens.push(botao(`${c.name}: ${semOitava(f.text).replace(/^\s*acordes:\s*/i, '')}${tem ? '  (tirar)' : ''}`, () => {
@@ -490,6 +547,19 @@ function escolherNaLinha(s, i) {
       folha.close(); refazer();
     }, tem ? 'item marcada' : 'item'));
   }));
+  const notas = el('input', { placeholder: 'G# D# B', autocapitalize: 'characters' });
+  notas.setAttribute('aria-label', 'Notas da nova frase');
+  itens.push(el('h4', { textContent: 'Nova frase de notas em cima desta linha' }), el('div', { className: 'nova-frase' }, notas,
+    botao('Pôr a frase', () => {
+      const parte = s.sections.find(c => c.id === l.p) || s.sections[0];
+      if (!pedacos(notas.value).lista.length) return avisar('Escreva as notas, por exemplo: G# D# B');
+      const f = { id: novoId(), name: '', text: notas.value.trim(), start: null, end: null, obs: '', ev: null };
+      parte.phrases.push(f);
+      meu[s.id] = s;
+      if (!salvar(CHAVE, meu)) return;
+      l.f.push(f.id);
+      folha.close(); refazer();
+    }, 'principal')));
   itens.push(el('h4', { textContent: 'A partir desta linha começa a parte' }));
   s.sections.forEach(c => itens.push(botao(c.name, () => {
     const antes = l.p;
@@ -499,53 +569,80 @@ function escolherNaLinha(s, i) {
   abrirFolha('Nesta linha', ...itens);
 }
 
-/* ---------- letra ---------- */
-const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// "[Refrão]", "Verso 2:", "Coro (2x)" viram troca de parte, não linha da letra
-function parteDoTitulo(s, linha) {
-  const m = semAcento(linha).match(/^\s*[\[(]?\s*(intro(?:ducao)?|verso|estrofe|pre[- ]?refrao|refrao|coro|ponte|especial|final)\b[\s\d\]):x(-]*$/);
-  if (!m) return null;
-  const chave = { estrofe: 'verso', coro: 'refrao', ponte: 'especial' }[m[1]] || m[1].slice(0, 5).replace('pre r', 'pre-r');
-  return s.sections.find(c => semAcento(c.name).startsWith(chave.startsWith('pre') ? 'pre' : chave)) || null;
-}
+/* ---------- letra e cifra ---------- */
+// distribui o texto colado pelas partes; devolve as linhas e acrescenta partes novas em s
 function lerLetra(s, texto) {
   const antigas = [...(letras[s.id] || [])];
+  // música cadastrada aqui e ainda sem frases: as partes vêm inteiras do texto
+  const livre = !daBase(s) && s.sections.every(c => !c.phrases.length);
+  if (livre) s.sections = [];
+  const vistas = {};
   let parte = (s.sections.find(c => /^verso/i.test(c.name)) || s.sections[0])?.id || '';
   let marcado = false;
   const linhas = [];
-  for (const bruta of texto.split('\n').slice(0, 600)) {
-    const t = bruta.trim().slice(0, 300);
-    const c = parteDoTitulo(s, t);
-    if (c) { parte = c.id; marcado = true; continue; }
-    if (!t && (!linhas.length || !linhas[linhas.length - 1].t)) continue;
-    // linha que já existia mantém as frases e a parte escolhidas
-    const j = t ? antigas.findIndex(a => a.t === t) : -1;
-    const a = j >= 0 ? antigas.splice(j, 1)[0] : null;
+  const nova = nome => { const c = { id: novoId(), name: nome, dica: '', phrases: [] }; s.sections.push(c); return c; };
+  for (const x of lerCifra(texto)) {
+    if (x.h !== undefined) {
+      const chave = chaveDaParte(x.h), iguais = s.sections.filter(c => chaveDaParte(c.name) === chave);
+      const n = vistas[chave] = (vistas[chave] || 0) + 1;
+      // na música que veio pronta, a parte repetida cai na mesma; nas suas, segue a ordem do texto
+      let c = iguais[n - 1] || (daBase(s) ? iguais[0] : nova(x.h));
+      if (c) { parte = c.id; marcado = true; }
+      else linhas.push({ t: '', c: '', h: x.h, p: parte, f: [] });
+      continue;
+    }
+    if (!parte || !s.sections.some(c => c.id === parte)) parte = (s.sections[0] || nova('Música')).id;
+    let a = null;
+    if (x.t || x.c) {
+      let j = antigas.findIndex(v => v.t === x.t && (v.c || '') === x.c);
+      if (j < 0 && x.t) j = antigas.findIndex(v => v.t.trim() === x.t.trim());
+      if (j >= 0) a = antigas.splice(j, 1)[0];
+    }
     if (a && !marcado) parte = a.p;
-    linhas.push({ t, p: parte, f: a ? a.f : [] });
+    linhas.push({ t: x.t, c: x.c, h: '', p: parte, f: a ? a.f : [] });
   }
+  if (!s.sections.length) nova('Música');
   return linhas;
 }
 function textoDaLetra(s) {
   let parte = null;
+  const temFrases = s.sections.some(c => c.phrases.length);
   return (letras[s.id] || []).map(l => {
-    const c = l.t && l.p !== parte && s.sections.find(x => x.id === l.p);
+    if (l.h) return `[${l.h}]`;
+    const c = (l.t || l.c || !temFrases) && l.p !== parte && s.sections.find(x => x.id === l.p);
     if (c) parte = l.p;
-    return (c ? `[${c.name}]\n` : '') + l.t;
+    return (c ? `[${c.name}]\n` : '') + (l.c && l.t ? l.c + '\n' + l.t : l.c || l.t);
   }).join('\n');
 }
+// grava o texto colado numa música
+function guardarLetra(s, texto) {
+  const antes = JSON.stringify(s.sections);
+  const linhas = lerLetra(s, texto);
+  if (linhas.some(l => l.t || l.c)) letras[s.id] = linhas;
+  else delete letras[s.id];
+  if (JSON.stringify(s.sections) !== antes) { meu[s.id] = s; if (!salvar(CHAVE, meu)) return false; }
+  return salvar(CHAVE_LETRA, letras);
+}
+const DICA_COLAR = 'Cole aqui a letra ou a cifra (acordes em cima da letra). Se quiser, escreva [Intro], [Verso], [Refrão] antes de cada parte.';
 function colarLetra(s) {
-  const area = el('textarea', { value: textoDaLetra(s), placeholder: 'Cole aqui a letra, uma linha por verso. Se quiser, escreva [Verso], [Refrão]... antes de cada parte.' });
-  area.setAttribute('aria-label', 'Letra da música');
-  abrirFolha('Letra', area,
-    el('p', { className: 'dica', textContent: 'Fica salva só neste aparelho. Depois toque numa linha para pôr a frase em cima dela.' }),
-    el('div', { className: 'acoes' }, botao('Salvar letra', () => {
-      letras[s.id] = lerLetra(s, area.value);
-      if (!letras[s.id].length) delete letras[s.id];
-      salvar(CHAVE_LETRA, letras);
+  const area = el('textarea', { value: textoDaLetra(s), placeholder: DICA_COLAR, wrap: 'off' });
+  area.setAttribute('aria-label', 'Letra ou cifra');
+  abrirFolha('Letra ou cifra', area,
+    el('p', { className: 'dica', textContent: 'Fica salva só neste aparelho. Depois toque numa linha para pôr uma frase em cima dela.' }),
+    el('div', { className: 'acoes' }, botao('Salvar', () => {
+      if (!guardarLetra(s, area.value)) return;
       mudar('letra', true);
       folha.close(); listar(s.id);
     }, 'principal')));
+}
+
+/* ---------- abas ---------- */
+function aba(nome) {
+  for (const [id, n] of [['#aba-musica', 'musica'], ['#aba-lista', 'lista']])
+    n === nome ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
+  $('#topo').hidden = nome !== 'musica';
+  $('#doca').hidden = nome === 'lista' || nome === 'nova';
+  $('#menu').hidden = nome !== 'musica';
 }
 
 function listar(id) {
@@ -554,40 +651,93 @@ function listar(id) {
   gravandoEm = null;
   const lista = todas();
   const s = lista.find(x => x.id === id) || lista[0];
-  if (s?.id !== idAtual) fecharVideo();
-  idAtual = s?.id || '';
-  $('#musica').replaceChildren(...lista.map(x => el('option', { value: x.id, textContent: x.title, selected: x.id === idAtual })));
-  $('#nome').replaceChildren(s?.title || 'Nenhuma música', ...(lista.length > 1 ? [el('i', { textContent: 'trocar ▾' })] : []));
-  $('#musica').hidden = lista.length < 2;
-  $('#sub').textContent = s ? [s.artist, s.tom && 'Tom ' + s.tom].filter(Boolean).join('. ') : 'Abra o menu para cadastrar.';
+  if (!s) return minhasMusicas();
+  if (s.id !== idAtual) fecharVideo();
+  idAtual = s.id;
+  if (ajuste.musica !== s.id) { ajuste.musica = s.id; salvar(CHAVE_AJUSTE, ajuste); }
+  aba('musica');
+  $('#nome').textContent = s.title;
+  $('#sub').textContent = s.artist;
+  $('#tom').replaceChildren(...(s.tom ? ['Tom: ', el('b', { textContent: s.tom })] : []));
   const barra = $('#barra');
   barra.textContent = '';
-  $('#lista').textContent = '';
   $('#tocando').textContent = '';
-  if (!s) return desenharTeclado([]);
-  const temLetra = !!letras[s.id];
+  const linhas = letras[s.id];
   if (idVideo(s.url)) barra.append(link('YouTube', s.url));
-  if (temLetra) barra.append(botao(ajuste.letra ? 'Recolher letra' : 'Mostrar letra', () => { mudar('letra', !ajuste.letra); listar(s.id); }));
-  else barra.append(botao('Colar letra', () => colarLetra(s), 'principal'),
-    link('Procurar na web', 'https://www.google.com/search?q=' + encodeURIComponent(`letra ${s.title} ${s.artist}`)));
+  if (linhas) {
+    barra.append(botao(ajuste.letra ? 'Recolher letra' : 'Mostrar letra', () => { mudar('letra', !ajuste.letra); listar(s.id); }));
+    if (ajuste.letra && linhas.some(l => l.c || eLinhaDeAcordes(l.t || '')))
+      barra.append(botao(ajuste.cifra ? 'Ocultar cifra' : 'Mostrar cifra', () => { mudar('cifra', !ajuste.cifra); listar(s.id); }));
+  } else barra.append(botao('Colar letra ou cifra', () => colarLetra(s), 'principal'),
+    link('Procurar na web', 'https://www.google.com/search?q=' + encodeURIComponent(`cifra ${s.title} ${s.artist}`)));
   desenhar(s);
-  const primeira = s.sections[0]?.phrases[0];
+  const primeira = s.sections.flatMap(c => c.phrases)[0];
   desenharTeclado(primeira ? eventos(primeira).flatMap(e => e[2]) : []);
 }
-$('#musica').onchange = e => { listar(e.target.value); scrollTo(0, 0); };
+
+function minhasMusicas() {
+  parar();
+  atual = null;
+  gravandoEm = null;
+  fecharVideo();
+  aba('lista');
+  const main = $('#lista');
+  const linhas = el('div');
+  const semAcentos = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const busca = el('input', { type: 'search', placeholder: 'Buscar' });
+  busca.setAttribute('aria-label', 'Buscar música');
+  const filtrar = () => linhas.replaceChildren(...todas()
+    .filter(s => semAcentos(s.title + ' ' + s.artist).includes(semAcentos(busca.value)))
+    .sort((a, b) => a.title.localeCompare(b.title, 'pt'))
+    .map(s => el('button', { type: 'button', className: 'musica' + (s.id === idAtual ? ' aberta' : ''), onclick: () => { listar(s.id); scrollTo(0, 0); } },
+      el('b', { textContent: s.title }), el('span', { textContent: [s.artist, s.tom && 'Tom: ' + s.tom].filter(Boolean).join(' · ') || ' ' }))));
+  busca.oninput = filtrar;
+  filtrar();
+  main.replaceChildren(el('form', { onsubmit: e => e.preventDefault() }, busca),
+    botao('+ Nova música', novaMusica, 'nova'), linhas,
+    el('div', { className: 'acoes' }, botao('Exportar backup', exportar), botao('Importar backup', () => arquivo.click())));
+  scrollTo(0, 0);
+}
+
+function novaMusica() {
+  aba('nova');
+  const [lt, titulo] = campo('Título', '', { required: true });
+  const [la, artista] = campo('Artista (opcional)', '');
+  const [lm, tomI] = campo('Tom (opcional)', '');
+  const [lu, url] = campo('Link do YouTube (opcional)', '', { type: 'url', inputMode: 'url' });
+  const area = el('textarea', { placeholder: DICA_COLAR, wrap: 'off' });
+  const form = el('form', {}, el('section', {}, el('h2', { textContent: 'Nova música' })), lt, la,
+    el('div', { className: 'dupla' }, lm, lu), el('label', {}, 'Letra ou cifra (opcional)', area),
+    el('div', { className: 'acoes' }, el('button', { type: 'submit', textContent: 'Salvar música', className: 'principal' }),
+      botao('Cancelar', minhasMusicas)));
+  form.onsubmit = e => {
+    e.preventDefault();
+    const s = limpar({ title: titulo.value, artist: artista.value, tom: tomI.value, url: url.value, sections: [] });
+    if (!s) return avisar('Escreva o título da música.');
+    meu[s.id] = s;
+    if (!guardarLetra(s, area.value) || !salvar(CHAVE, meu)) return;
+    listar(s.id);
+    scrollTo(0, 0);
+  };
+  $('#lista').replaceChildren(form);
+  scrollTo(0, 0);
+}
+$('#aba-lista').onclick = minhasMusicas;
+$('#aba-musica').onclick = () => { listar(idAtual || ajuste.musica); scrollTo(0, 0); };
 
 $('#menu').onclick = () => {
   const s = musicaAtual();
+  if (!s) return;
   const ir = acao => () => { folha.close(); acao(); };
   const maior = d => () => mudar('fonte', Math.min(26, Math.max(16, ajuste.fonte + d)));
+  const abrir = () => $('#menu').onclick();
   abrirFolha('Menu',
     el('div', { className: 'acoes' }, botao('A−  letra menor', maior(-1)), botao('A+  letra maior', maior(1))),
+    botao('Velocidade: ' + String(vel).replace('.', ',') + '×', () => { mudarVelocidade(); abrir(); }, 'item'),
+    botao(repetir ? 'Repetir a frase: ligado' : 'Repetir a frase: desligado', () => { repetir = !repetir; abrir(); }, 'item'),
     botao(ajuste.pt ? 'Esconder os nomes em português' : 'Mostrar os nomes em português', ir(() => mudar('pt', !ajuste.pt)), 'item'),
-    ...(s ? [botao(letras[s.id] ? 'Editar a letra' : 'Colar a letra', () => colarLetra(s), 'item'),
-      botao('Editar música', ir(() => editar(s)), 'item')] : []),
-    botao('Nova música', ir(() => editar(null)), 'item'),
-    botao('Exportar backup', ir(exportar), 'item'),
-    botao('Importar backup', ir(() => arquivo.click()), 'item'));
+    botao(letras[s.id] ? 'Editar a letra ou cifra' : 'Colar letra ou cifra', () => colarLetra(s), 'item'),
+    botao('Editar música e frases', ir(() => editar(s)), 'item'));
 };
 
 /* ---------- backup ---------- */
@@ -621,9 +771,9 @@ function campo(rotulo, valor, extra = {}) {
 
 function editar(s) {
   parar();
+  aba('editar');
   const main = $('#lista');
   main.textContent = '';
-  $('#barra').textContent = '';
   scrollTo(0, 0);
   const [lt, titulo] = campo('Título', s?.title, { required: true });
   const [la, artista] = campo('Artista', s?.artist);
@@ -685,7 +835,7 @@ function editar(s) {
   if (s) rodape.append(botao('Excluir música', () => {
     if (!confirm(`Excluir "${s.title}" deste aparelho?`)) return;
     base.some(x => x.id === s.id) ? (meu[s.id] = null) : delete meu[s.id];
-    salvar(CHAVE, meu); listar();
+    delete letras[s.id]; salvar(CHAVE, meu); salvar(CHAVE_LETRA, letras); idAtual = ''; minhasMusicas();
   }));
   if (s && meu[s.id] && base.some(x => x.id === s.id)) rodape.append(botao('Voltar ao original', () => {
     if (!confirm('Descartar suas mudanças nesta música?')) return;
@@ -695,7 +845,7 @@ function editar(s) {
   form.onsubmit = e => {
     e.preventDefault();
     const n = limpar({ id: s?.id, title: titulo.value, artist: artista.value, tom: tomI.value, url: url.value,
-      sections: [...secoes.children].map(x => x.ler()).filter(c => c.phrases.length) });
+      sections: [...secoes.children].map(x => x.ler()).filter(c => c.phrases.length || c.name.trim()) });
     if (!n) return avisar('Escreva o título da música.');
     meu[n.id] = n;
     if (salvar(CHAVE, meu)) avisar('');
@@ -707,14 +857,13 @@ function editar(s) {
 /* ---------- início ---------- */
 (async () => {
   aplicar();
-  $('#parar').hidden = true;
   try {
     const r = await fetch('songs.json', { cache: 'no-cache' });
     base = (await r.json()).songs.map(limpar).filter(Boolean);
   } catch { avisar('Não consegui ler o songs.json. Abra pelo site, não direto do arquivo.'); }
   for (const [id, s] of Object.entries(meu)) if (s) meu[id] = limpar(s);
   for (const id of Object.keys(letras)) letras[id] = limparLetra(letras[id]);
-  listar();
+  listar(ajuste.musica);
 })();
 </script>
 </body>

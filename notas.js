@@ -56,4 +56,76 @@ function eventosDoTexto(texto, inicio, fim) {
   return ev;
 }
 
-if (typeof module !== 'undefined') module.exports = { NOMES, emPortugues, semOitava, pedacos, midiDe, eventosDoTexto };
+/* ---------- cifra colada (acordes em cima da letra) ---------- */
+const ACORDE = /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|º|°)?\d{0,2}(?:(?:sus|add|maj|M|b|#|\+|-)\d{0,2})*(?:\([^)\s]*\))?(?:\/(?:[A-G][#b]?|\d{1,2}[+-]?))?$/;
+const ENFEITE = /^(?:\||-+|%|\(|\)|\(?\d+x\)?|x\d+|\/)$/i;
+const eAcorde = t => ACORDE.test(t.replace(/^\((?=[A-G])/, '').replace(/^([^(]*)\)$/, '$1'));
+function eLinhaDeAcordes(linha) {
+  const t = linha.trim().split(/\s+/);
+  return t.some(eAcorde) && t.every(x => eAcorde(x) || ENFEITE.test(x));
+}
+
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// "[Intro] G#m E", "Refrão:", "Coro (2x)" -> { nome, resto }
+function tituloDeParte(linha) {
+  let m = linha.match(/^\s*\[([^\]]{1,40})\]\s*(.*)$/);
+  if (m) return { nome: m[1].trim(), resto: m[2] };
+  m = linha.match(/^\s*((?:intro(?:du[cç][aã]o)?|verso|estrofe|pr[eé][- ]?refr[aã]o|refr[aã]o|coro|ponte|especial|solo|final)(?:\s+\d)?)\s*(?:\(?\d+x\)?)?\s*(?::\s*(.*))?$/i);
+  return m ? { nome: m[1].trim(), resto: m[2] || '' } : null;
+}
+// nomes diferentes para a mesma parte
+function chaveDaParte(nome) {
+  const n = semAcento(nome);
+  const achou = [['pre', /pre[- ]?refrao/], ['refrao', /refrao|coro/], ['intro', /intro/], ['verso', /verso|estrofe|parte/],
+    ['especial', /ponte|especial/], ['final', /final|outro/]].find(([, re]) => re.test(n));
+  return achou ? achou[0] : n.trim();
+}
+
+// texto colado -> [{ h: parte } | { c: acordes, t: letra }]; linha em branco vira { c:'', t:'' }
+function lerCifra(texto) {
+  const brutas = String(texto).replace(/\r/g, '').replace(/\t/g, '    ').split('\n').slice(0, 800).map(l => l.trimEnd());
+  const fora = [];
+  const juntar = (c, t) => {
+    // tira o recuo comum, sem desalinhar o acorde da sílaba
+    const recuo = Math.min(...[c, t].filter(x => x.trim()).map(x => x.length - x.trimStart().length));
+    fora.push({ c: c.slice(recuo).slice(0, 300), t: t.slice(recuo).slice(0, 300) });
+  };
+  for (let i = 0; i < brutas.length; i++) {
+    let l = brutas[i];
+    const titulo = tituloDeParte(l);
+    if (titulo) {
+      fora.push({ h: titulo.nome });
+      if (!titulo.resto.trim()) continue;
+      l = titulo.resto.trim();
+    }
+    if (eLinhaDeAcordes(l)) {
+      const prox = brutas[i + 1];
+      if (prox && prox.trim() && !tituloDeParte(prox) && !eLinhaDeAcordes(prox)) { juntar(l, prox); i++; }
+      else juntar(l, '');
+    } else if (l.trim()) juntar('', l);
+    else if (fora.length && (fora[fora.length - 1].t || fora[fora.length - 1].c)) fora.push({ c: '', t: '' });
+  }
+  return fora;
+}
+
+// divide o par em palavras; cada pedaço leva o acorde que cai nele, assim quebra sem desalinhar
+function palavrasDaCifra(c, t) {
+  const acordes = new Map([...c.matchAll(/\S+/g)].map(m => [m.index, m[0]]));
+  const cortes = new Set([0, ...acordes.keys()]);
+  for (const m of t.matchAll(/\s+(?=\S)/g)) cortes.add(m.index + m[0].length);
+  const pontos = [...cortes].sort((a, b) => a - b);
+  const palavras = [];
+  let nova = true;
+  pontos.forEach((ini, i) => {
+    const texto = t.slice(ini, pontos[i + 1] ?? t.length);
+    const acorde = acordes.get(ini) || '';
+    if (!texto && !acorde) return;
+    if (nova) palavras.push([]);
+    palavras[palavras.length - 1].push({ acorde, texto });
+    nova = /\s$/.test(texto) || !texto;
+  });
+  return palavras;
+}
+
+if (typeof module !== 'undefined') module.exports = { NOMES, emPortugues, semOitava, pedacos, midiDe, eventosDoTexto,
+  eLinhaDeAcordes, tituloDeParte, chaveDaParte, lerCifra, palavrasDaCifra };

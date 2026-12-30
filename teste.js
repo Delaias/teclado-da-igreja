@@ -1,6 +1,6 @@
 // node teste.js
 const assert = require('assert');
-const { emPortugues, semOitava, pedacos, eventosDoTexto } = require('./notas.js');
+const { emPortugues, semOitava, pedacos, eventosDoTexto, eLinhaDeAcordes, tituloDeParte, chaveDaParte, lerCifra, palavrasDaCifra } = require('./notas.js');
 
 const midis = (t) => eventosDoTexto(t).filter(e => !e[3]).map(e => e[2]);
 assert.deepStrictEqual(pedacos('G# D# - A#~B A# G# G# E -/ B').lista.map(p => p.txt),
@@ -17,6 +17,21 @@ assert.deepStrictEqual(midis('uma linha qualquer'), []);      // palavra não vi
 assert.strictEqual(eventosDoTexto('C D', 10, 14)[1][0], 12);
 assert.strictEqual(emPortugues('G# D# A#~B'), 'Sol# Ré# Lá#~Si');
 assert.strictEqual(semOitava('G#5 D#4 G#m7'), 'G# D# G#m7');
+
+// cifra colada (texto inventado)
+for (const l of ['G#m7  E  B/D#  F#4', 'C G/B Am7 F7M | (2x)', 'Bb A7(9) D° E7/9 Csus4 ( G )']) assert(eLinhaDeAcordes(l), l);
+for (const l of ['linha de teste', 'A linha de teste', 'E o teste', '', '| |']) assert(!eLinhaDeAcordes(l), l);
+assert.deepStrictEqual(tituloDeParte('[Intro] G  D'), { nome: 'Intro', resto: 'G  D' });
+assert.strictEqual(tituloDeParte('Refrão 2:').nome, 'Refrão 2');
+assert.strictEqual(tituloDeParte('final de um teste'), null);
+assert.strictEqual(chaveDaParte('Primeira Parte'), 'verso');
+assert.strictEqual(chaveDaParte('Pré-Refrão'), 'pre');
+assert.deepStrictEqual(lerCifra('[Intro] G D\n\n[Refrão]\n  C      G\n  linha de teste\nsem acorde\nEm  D'),
+  [{ h: 'Intro' }, { c: 'G D', t: '' }, { c: '', t: '' }, { h: 'Refrão' }, { c: 'C      G', t: 'linha de teste' },
+    { c: '', t: 'sem acorde' }, { c: 'Em  D', t: '' }]);
+const pal = palavrasDaCifra('C    G        D', 'linha de teste');
+assert.deepStrictEqual(pal.map(p => p.map(x => x.acorde + '|' + x.texto)), [['C|linha', 'G| '], ['|de '], ['|teste', 'D|']]);
+assert.strictEqual(pal.flat().map(x => x.texto).join(''), 'linha de teste');
 
 // músicas do arquivo: texto e tempos têm de bater
 for (const s of require('./songs.json').songs)
